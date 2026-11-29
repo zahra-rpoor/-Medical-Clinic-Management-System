@@ -1,4 +1,4 @@
-function generateId (prefix, records) {
+ export function generateId (prefix, records) {
     const existingNumbers = records.map(record => {
         const number = Number(record.id.split("-")[1]);
         return number;
