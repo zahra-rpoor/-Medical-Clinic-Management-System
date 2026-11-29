@@ -7,17 +7,37 @@ const bills = [];
 
 // Bills
 
-function creatBill (patientId, patientName,appointmentId, serviceName, serviceFee, discount = 0) {
-   if (serviceFee <= 0) {
-      console.log("Invalid discount fee.");
-      return;
-   }
-   if (discount < 0 || discount > serviceFee) {
-      console.log("Invalid discount.");
+function creatBill (patientId, patientName,appointmentId, serviceName, serviceFee, discountPercent = 0) {
+
+   // valid Patient Information
+   if (!patientId || !patientName || !appointmentId || !serviceName) {
+      console.log("Missing patient or appointment information.");
       return;
    }
 
-   const total = serviceFee - discount;
+   //invalid 
+   if (typeof serviceFee !== "number" || !Number.isFinite(serviceFee) || serviceFee <= 0) {
+      console.log("Invalid service fee.");
+      return;
+   }
+
+   //valid
+   if (typeof discountPercent !== "number" || !Number.isFinite (discountPercent) || discountPercent <0 || discountPercent > 100) {
+      console.log("Invalid discount percentage.");
+      return;
+   }
+
+   // Check Duplicate Bill
+   const existingBill = bills.find(bill => {
+      return bill.appointmentId === appointmentId;
+   });
+   if (existingBill) {
+      console.log("A bill already exists for this appointment.")
+      return;
+   }
+
+   const discountAmount = serviceFee * (discountPercent / 100);
+   const total = serviceFee - discountAmount;
 
    const newBill = {
       id: bills.length + 1,
@@ -26,7 +46,8 @@ function creatBill (patientId, patientName,appointmentId, serviceName, serviceFe
       appointmentId: appointmentId,
       serviceName: serviceName,
       serviceFee: serviceFee,
-      discount: discount,
+      discountPercent: discountPercent,
+      discountAmount: discountAmount,
       total: total,
       amountPaid: 0,
       remainingBalance: total, 
@@ -36,7 +57,7 @@ function creatBill (patientId, patientName,appointmentId, serviceName, serviceFe
    bills.push(newBill);
 
    console.log("Bill created successfully.");
-   return newBill
+   return newBill;
 }
 
 // Display Bill
@@ -56,11 +77,12 @@ function displayBill(billId) {
    console.log("=================================");
 
    console.log("Patient:", bill.patientName);
-   console.lot("Patient ID:", bill.patientId);
+   console.log("Patient ID:", bill.patientId);
    console.log("Appointment ID:", bill.appointmentId);
    console.log("Service:", bill.serviceName);
    console.log("Service Fee:", bill.serviceFee);
-   console.log("Discount:", bill.discount);
+   console.log("Discount Percentage:", bill.discountPercent + "%");
+   console.log("Discount Amount:", bill.discountAmount);
    console.log("Total:", bill.total);
    console.log("Amount Paid:", bill.amountPaid);
    console.log("Remaining Balance:", bill.remainingBalance);
@@ -79,8 +101,8 @@ function recordPayment(billId, amount) {
       console.log("Bill not found.");
       return;
    }
-   if (amount <= 0 ) {
-      console.log("Payment must be greater than zero");
+   if (typeof amount !== "number" || !Number.isFinite(amount) ||amount <= 0) {
+      console.log("Invalid payment amount.");
       return;
    }
    if (bill.paymentStatus === "paid") {
@@ -127,6 +149,20 @@ function getBillsByPatientId(patientId) {
    return patientBills;
 }
 
+
+// Check Outstanding Debt
+
+function hasOutstandingDebt (patientId) {
+   const patientBills = bills.filter(bill =>{
+      return bill.patientId === patientId;
+   });
+
+   const outstandingBills = patientBills.filter(bill => {
+      return bill.remainingBalance > 0;
+   });
+
+   return outstandingBills.length > 0;
+}
 // Get Unpaid Bills
 
 function getunpaidBills() {
@@ -136,6 +172,15 @@ function getunpaidBills() {
    return unpaidBills;
 }
 
+// Calculate Total Outstanding Debt
+
+function getTotalOutstandingDebt () {
+   let totalDebt = 0;
+   for (const bill of bills) {
+      totalDebt += bill.remainingBalance; 
+   }
+   return totalDebt;
+}
 
 // Git All Bills
 
@@ -151,6 +196,8 @@ module.exports = {
    recordPayment,
    getBillById,
    getBillsByPatientId,
+   hasOutstandingDebt,
    getunpaidBills,
-   getAllBills
+   getTotalOutstandingDebt,
+   getAllBills,
 };
