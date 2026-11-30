@@ -1,0 +1,20 @@
+[
+    {
+    "id": "DOC-0001",
+    "name": "Dr. Ahmad",
+    "specialty": "Cardiology",
+    "status": "active",
+    "workingDays": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Saturday",
+      "Sunday"
+    ],
+    "workingHours": {
+      "start": "08:00",
+      "end": "16:00"
+    }
+  }
+]

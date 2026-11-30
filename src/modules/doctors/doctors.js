@@ -1,29 +1,9 @@
 import { generateId } from "../../utils/idGenerator.js";
+import { readJSON, writeJSON } from "../../utils/filemanager.js";
 
           // Doctor Data
-
-const doctors = [
-    {
-        id: "DOC-0001",
-        name: "Dr. Ahmad",
-        specialty: "Cardiology",
-        status: "active",
-
-        workingDays: [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Saturday",
-            "Sunday"
-        ],
-
-        workingHours: {
-            start: "08:00",
-            end: "16:00"
-        }
-    }
-];
+const doctors = readJSON("src/data/doctors.json", []);
+  
 
       // Get All Doctors
 export function getAllDoctors() {
@@ -54,8 +34,11 @@ export function updateDoctor(doctorId, updatedData) {
     }
 
     Object.assign(doctor, updatedData);
+
+writeJSON("src/data/doctors.json", doctors);
         return true;
 }
+
 
 // Update Doctor Working Hours
 export function setDoctorWorkingHours(doctorId, workingDays, start, end) {
@@ -72,6 +55,7 @@ export function setDoctorWorkingHours(doctorId, workingDays, start, end) {
         end: end
     };
 
+    writeJSON("src/data/doctors.json", doctors);
     return true;
 }
 
@@ -135,21 +119,15 @@ export function deactivateDoctor(doctorId) {
         return false;
     }
 
-    doctor.status = "inactive";
-
+    doctor.status = "inactive"; 
+    writeJSON("src/data/doctors.json", doctors);
     return true;
 }
 
          // Service Data
-const services = [
-    {
-        id: "SRV-0001",
-        name: "General Checkup",
-        fee: 500,
-        duration: 30,
-        status: "active"
-    }
-];
+const services = readJSON("src/data/services.json", []);
+
+
      // Add Service
 export function addService(serviceData) {
     const newService = {
@@ -159,7 +137,7 @@ export function addService(serviceData) {
     };
 
     services.push(newService);
-
+    writeJSON("src/data/services.json", services);
     return newService;
 }
 
@@ -181,7 +159,7 @@ export function updateService(serviceId, updatedData) {
     }
 
     Object.assign(service, updatedData);
-
+    writeJSON("src/data/services.json", services);
     return true;
 }
 
@@ -194,6 +172,7 @@ export function deactivateService(serviceId) {
     }
 
     service.status = "inactive";
+    writeJSON("src/data/services.json", services);
     return true;
 }
 
@@ -207,6 +186,6 @@ export function addDoctor(doctorData) {
     };
 
     doctors.push(newDoctor);
-
+        writeJSON("src/data/doctors.json", doctors);
     return newDoctor;
 }
