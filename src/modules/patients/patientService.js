@@ -1,25 +1,30 @@
-filemanager(ESModule)
+// filemanager(ESModule)
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readJSON, writeJson } from "../../utils/filemanager.js";
-const_filename = fileURLToPath(import.meta.url);
-const_dirname = path.dirname(__filename);
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-import Module from "node:module";
+// Shared file manager 
+import { readJSON, writeJson } from "../../utils/filemanager.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Patients JSON file path 
+const patientsFilePath = path.join(
+    __dirname,
+    "../../data/patients.json"
+);
 const rl = readline.createInterface({
     input,
     output
 });
 
 // Array of patients objects
-const patientData = [
+const patients = [
     {
         id: "PAT-0001",
         fullName: "Sara Mustamendi",
         age: 22,
-        gender: "Female",
         phone: "0789900300",
         email: "sara.m@gmail.com",
         status: "active"
@@ -28,7 +33,6 @@ const patientData = [
         id: "PAT-0002",
         fullName: "Zahra Razaee",
         age: 42,
-        gender: "Female",
         phone: "0785500440",
         email: "zahra.r@gmail.com",
         status: "active"
@@ -37,7 +41,6 @@ const patientData = [
         id: "PAT-0003",
         fullName: "Qasim Naeme",
         age: 32,
-        gender: "male",
         phone: "0789700354",
         email: "qasim.n@gmail.com",
         status: "active"
@@ -46,7 +49,6 @@ const patientData = [
         id: "PAT-0004",
         fullName: "Qasim Naeme",
         age: 32,
-        gender: "male",
         phone: "0789700354",
         email: "qasim.n@gmail.com",
         status: "active"
@@ -55,7 +57,6 @@ const patientData = [
         id: "PAT-0005",
         fullName: "Qasim Naeme",
         age: 32,
-        gender: "male",
         phone: "0789700354",
         email: "qasim.n@gmail.com",
         status: "active"
@@ -64,7 +65,6 @@ const patientData = [
         id: "PAT-0006",
         fullName: "Qasim Naeme",
         age: 32,
-        gender: "male",
         phone: "0789700354",
         email: "qasim.n@gmail.com",
         status: "active"
@@ -73,7 +73,6 @@ const patientData = [
         id: "PAT-0007",
         fullName: "Qasim Naeme",
         age: 32,
-        gender: "male",
         phone: "0789700354",
         email: "qasim.n@gmail.com",
         status: "active"
@@ -82,7 +81,6 @@ const patientData = [
         id: "PAT-0008",
         fullName: "Qasim Naeme",
         age: 32,
-        gender: "male",
         phone: "0789700354",
         email: "qasim.n@gmail.com",
         status: "active"
@@ -91,7 +89,6 @@ const patientData = [
         id: "PAT-0009",
         fullName: "Qasim Naeme",
         age: 32,
-        gender: "male",
         phone: "0789700354",
         email: "qasim.n@gmail.com",
         status: "active"
@@ -100,20 +97,22 @@ const patientData = [
         id: "PAT-0010",
         fullName: "Qasim Naeme",
         age: 32,
-        gender: "male",
         phone: "0789700354",
         email: "qasim.n@gmail.com",
         status: "active"
     }
 ];
 // The result of how object works 
-console.log(patientData[0].fullName);
-console.log(patientData.length);
+console.log(patients[0].fullName);
+console.log(patients.length);
 
 // finding patient by id 
 let patientId = "PAT-0001"
-function getPatientById() {
-    return patientData.find(patient => patient.id === patientId);
+function getPatientById(patientId) {
+    const patient = patients.find(patient => {
+        return patient.id === patientId
+    });
+    return patient;
 }
 
 console.log(getPatientById(patientId))
@@ -121,7 +120,7 @@ console.log(getPatientById(patientId))
 
 // filtering active patients 
 function getActivePatients() {
-    return patientData.filter(patient => patient.status === "active");
+    return patients.filter(patient => patient.status === "active");
 }
 console.log(getActivePatients());
 
@@ -130,21 +129,20 @@ const newItem = {
     id: "PAT-0050",
     fullName: "Yalda Ameri",
     age: 45,
-    gender: "female",
     phone: "0788900300",
     email: "yalde.a@gmail.com",
     status: "active"
 };
 
 function addPatient(newPatient) {
-    return patientData.push(newPatient);
+    return patients.push(newPatient);
 }
 console.log(addPatient(newItem));
-console.log(patientData);
+console.log(patients);
 
 // Deactivating inactive patients 
 function deactivatePatient(patientId) {
-    const findPatient = patientData.find(patient => patient.id === patientId);
+    const findPatient = patients.find(patient => patient.id === patientId);
     if (!findPatient) {
         console.log("Patient not found!");
         return null;
@@ -160,7 +158,7 @@ console.log(deactivatePatient("PAT-9999"));
 let newPhone = { phone: "0789900900" };
 
 function updatePatient(patientId, updateData) {
-    const findPatient = patientData.find(patient => patient.id === patientId);
+    const findPatient = patients.find(patient => patient.id === patientId);
     if (!findPatient) {
         console.log("Patient not found!");
         return null;
@@ -173,7 +171,7 @@ console.log(updatePatient("PAT-0001", newPhone));
 
 // getting all patients data 
 function getAllPatients() {
-    return patientData;
+    return patients;
 }
 
 console.log(getAllPatients());
@@ -181,7 +179,7 @@ console.log(getAllPatients());
 // Pagination style with usage of startIndex = (page - 1) * limit
 function getPatientPaginated(page, limit) {
     const startIndex = (page - 1) * limit;
-    return patientData.slice(startIndex, startIndex + limit);
+    return patients.slice(startIndex, startIndex + limit);
 }
 console.log(getPatientPaginated(1, 5));
 console.log(getPatientPaginated(2, 5));
@@ -196,7 +194,7 @@ function showCurrentPage() {
 }
 
 function nextPage() {
-    const totalPages = Math.ceil(patientData.length / pageLimit);
+    const totalPages = Math.ceil(patients.length / pageLimit);
     if (currentPage < totalPages) {
         currentPage++;
         showCurrentPage();
@@ -221,13 +219,13 @@ nextPage();
 previousPage();
 
 function searchPatientByName(name) {
-    return patientData.filter(patient =>
+    return patients.filter(patient =>
         patient.fullName.toLowerCase().includes(name.toLowerCase())
     );
 }
 
 function searchPatientByPhone(phone) {
-    return patientData.filter(patient =>
+    return patients.filter(patient =>
         String(patient.phone).includes(String(phone))
     );
 }
@@ -235,9 +233,14 @@ function searchPatientByPhone(phone) {
 console.log(searchPatientByName("zahra"));
 console.log(searchPatientByPhone("078"));
 
-function generateId() {
-    const nextId = patientData.length + 1;
-    return `PAT-${String(nextId).padStart(4, "0")}`;
+function generateId (prefix, records){
+    const existingNumbers  = records.map(record => {
+        const number = Number(record.id.split("-")[1]);
+        return number;
+    })
+    const maxNumber = Math.max(0, ...existingNumbers);
+    const nextId = maxNumber + 1;
+    return `${prefix}-${String(nextId).padStart(4, "0")}`;
 }
 
 // validation 
@@ -258,10 +261,6 @@ function validatePatient(patient) {
         return "Please enter a valid email!";
     }
 
-    if (!patient.gender || !["male", "female"].includes(patient.gender.trim().toLowerCase())) {
-        return "Invalid gender!";
-    }
-
     return true;
 }
 
@@ -277,12 +276,11 @@ function registerPatient(patient) {
         id: generateId(),
         fullName: patient.fullName.trim(),
         age: Number(patient.age),
-        gender: patient.gender.trim(),
         phone: patient.phone.trim(),
         email: patient.email.trim(),
         status: "active"
     };
-    patientData.push(newPatient);
+    patients.push(newPatient);
     return newPatient;
 }
 
@@ -290,14 +288,12 @@ async function promptNewPatient() {
     try {
         let patientName = await rl.question("Enter your full name: ");
         let patientAge = await rl.question("Enter your age: ");
-        let patientGender = await rl.question("Enter your gender: ");
         let patientPhone = await rl.question("Enter your phone: ");
         let patientEmail = await rl.question("Enter your email: ");
 
         const patient = {
             fullName: patientName,
             age: patientAge,
-            gender: patientGender,
             phone: patientPhone,
             email: patientEmail
         };
@@ -308,11 +304,11 @@ async function promptNewPatient() {
     }
 }
 
-promptNewPatient();
+// promptNewPatient();
 
 
 function getPatientProfile(patientId, appointments, bills) {
-    const patient = patientData.find(
+    const patient = patients.find(
         patient => patient.id === patientId
     );
 
@@ -373,5 +369,5 @@ export {
     validatePatient,
     registerPatient,
     promptNewPatient,
-    promptNewPatient
+    getPatientProfile
 }
