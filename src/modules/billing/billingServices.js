@@ -1,8 +1,35 @@
 // Developer 5 - Billing Module
 
+//import file manager
+import{
+   readJSON,
+   writeJSON,
+} from "../../utils/filemanager.js";
+
+// ID generator
+import{
+   generateId, } from"../../utils/idGenerator.js";
+
+// validators
+import{
+   validateRequiredFields,
+   validatePositiveNumber,
+   validatePercentage,
+} from "../../utils/validator.js";
+
+//developer 2
+import { getServiceById } from "../doctors/doctorService.js";
+
+//developer 3
+import {getAllAppointments } from "../appoinments/appoinmentService.js";
+
+//developer 1
+import {getPatientById } from "../patients/patientService.js";
+
+
 // 1. Bills Data
 
-const bills = [];
+const bills = readJSON("src/data/bills.json", []);
 
 
 // Bills
@@ -10,19 +37,24 @@ const bills = [];
 function creatBill (patientId, patientName,appointmentId, serviceName, serviceFee, discountPercent = 0) {
 
    // valid Patient Information
-   if (!patientId || !patientName || !appointmentId || !serviceName) {
+   if (!validateRequiredFields([
+      patientId,
+      patientName,
+      appointmentId,
+      serviceName
+   ])) {
       console.log("Missing patient or appointment information.");
       return;
    }
 
-   //invalid 
-   if (typeof serviceFee !== "number" || !Number.isFinite(serviceFee) || serviceFee <= 0) {
+   //Validate Service Fee
+   if (!validatePositiveNumber(serviceFee)) {
       console.log("Invalid service fee.");
       return;
    }
 
-   //valid
-   if (typeof discountPercent !== "number" || !Number.isFinite (discountPercent) || discountPercent <0 || discountPercent > 100) {
+   //validate discount percentage
+   if (!validatePercentage(discountPercent)) {
       console.log("Invalid discount percentage.");
       return;
    }
@@ -40,7 +72,7 @@ function creatBill (patientId, patientName,appointmentId, serviceName, serviceFe
    const total = serviceFee - discountAmount;
 
    const newBill = {
-      id: bills.length + 1,
+      id: generateId("BIL", bills),
       patientId: patientId,
       patientName: patientName,
       appointmentId: appointmentId,
@@ -56,14 +88,70 @@ function creatBill (patientId, patientName,appointmentId, serviceName, serviceFe
 
    bills.push(newBill);
 
+   //save bills to JSON file
+   writeJSON("src/data/bills.json", bills);
+
    console.log("Bill created successfully.");
    return newBill;
+}
+
+// creat bill form completed appointment
+function creatBillFromAppointment(appointmentId, discountPercent = 0) {
+   // get all appointments
+   const appoinments = getAllAppointments();
+
+   //find the requested appointment
+   const appoinment = appoinments.find(appointment => appoinment.id === appointmentId);
+
+   if (!appoinment) {
+      return "Appointment not found!";
+   }
+   //check appointment status
+   if (appoinment.status !== "completed") {
+      return "Bill can only be created for completed appointments!";
+   }
+
+   //check if a bill already exists for the appointment
+   const existingBill = bills.find( bill => bill.appointmentId === appointmentId);
+   if (existingBill) {
+      return "A bill already exists for thes appointment!";
+   }
+
+
+   //get services information 
+   const service = getServiceById(appoinment.serviceId);
+
+   if (!service) {
+      return "Service not found!"
+   }
+   if (service.status !== "active") {
+      return "This service is not active!";
+   }
+
+//get patient information
+const patient = getPatientById(appoinment.patientId);
+if (!patient) {
+   return "Patient not found!";
+}
+
+//get service fee
+const serviceFee = service.fee;
+
+//creat the bill
+return creatBill(
+   appoinment.patientId,
+   patient.fullName,
+   appoinment.id,
+   service.name,
+   serviceFee,
+   discountPercent
+);
 }
 
 // Display Bill
 
 function displayBill(billId) {
-   const bill = bills.find(billId => {
+   const bill = bills.find(bill => {
       return bill.id === billId;
    });
 
@@ -101,7 +189,7 @@ function recordPayment(billId, amount) {
       console.log("Bill not found.");
       return;
    }
-   if (typeof amount !== "number" || !Number.isFinite(amount) ||amount <= 0) {
+   if (!validatePositiveNumber(amount)) {
       console.log("Invalid payment amount.");
       return;
    }
@@ -122,11 +210,12 @@ function recordPayment(billId, amount) {
       bill.paymentStatus = "paid";
    }
    else if (bill.amountPaid > 0) {
-      bill.paymentStatus = "partial";
+      bill.paymentStatus = "partially paid";
    }
    else {
       bill.paymentStatus = "unpaid";
    }
+   writeJSON("src/data/bills.json", bills)
    console.log("Payment recorded successfully.");
    return bill;
 }
@@ -190,7 +279,7 @@ function getAllBills() {
 
 // Export Functions
 
-module.exports = {
+export  {
    creatBill,
    displayBill,
    recordPayment,
@@ -200,4 +289,5 @@ module.exports = {
    getunpaidBills,
    getTotalOutstandingDebt,
    getAllBills,
+   creatBillFromAppointment,
 };

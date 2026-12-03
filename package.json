@@ -2,5 +2,7 @@
   "name": "medical-clinic-management",
   "version": "1.0.0",
   "description": "Medical Clinic Management System",
+  "type": "module",
   "main": "src/app.js"
+  
 }
