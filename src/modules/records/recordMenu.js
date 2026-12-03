@@ -4,6 +4,7 @@ import {
   addPrescription,
   getRecordsOfPatient,
   searchRecordsByDiagnosis,
+  getVisitSummary,
 } from "./recordManager.js";
 
 export function showRecordMenu(callback) {
@@ -13,10 +14,11 @@ export function showRecordMenu(callback) {
   });
 
   console.log("\n=== Medical Records & Prescriptions Menu ===");
-  console.log("1. Record a new patient visit");
-  console.log("2. Add prescription to a record");
+  console.log("1. Record a new visit");
+  console.log("2. Add prescription");
   console.log("3. View patient medical history");
   console.log("4. Search records by diagnosis");
+  console.log("5. Display visit summary");
   console.log("0. Back to main menu");
 
   rl.question("Choose an option: ", (choice) => {
@@ -56,7 +58,7 @@ export function showRecordMenu(callback) {
       } else if (choice === "3") {
         rl.question("Patient ID (e.g. PAT-0001): ", (patientId) => {
           const history = getRecordsOfPatient(patientId);
-          console.log("\nPatient Records:", history);
+          console.log("\nPatient Medical History:", history);
           rl.close();
           if (callback) callback();
         });
@@ -64,6 +66,23 @@ export function showRecordMenu(callback) {
         rl.question("Enter diagnosis keyword: ", (keyword) => {
           const results = searchRecordsByDiagnosis(keyword);
           console.log("\nSearch Results:", results);
+          rl.close();
+          if (callback) callback();
+        });
+      } else if (choice === "5") {
+        rl.question("Record ID (e.g. REC-0001): ", (recordId) => {
+          try {
+            const summary = getVisitSummary(recordId);
+            console.log("\n=== Visit Summary ===");
+            console.log(Record ID: ${summary.recordId} | Date: ${summary.visitDate});
+            console.log(Patient: ${summary.patient.name} (${summary.patient.id}));
+            console.log(Doctor: ${summary.doctor.name} (${summary.doctor.id}));
+            console.log(Diagnosis: ${summary.diagnosis});
+            console.log(Notes: ${summary.notes || "None"});
+            console.log("Prescriptions:", summary.prescriptions);
+          } catch (err) {
+            console.log("\nError:", err.message);
+          }
           rl.close();
           if (callback) callback();
         });
