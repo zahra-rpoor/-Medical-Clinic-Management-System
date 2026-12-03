@@ -1,12 +1,12 @@
-const readline = require("readline");
-const {
+import readline from "node:readline";
+import {
   recordVisit,
   addPrescription,
   getRecordsOfPatient,
   searchRecordsByDiagnosis,
-} = require("./recordManager");
+} from "./recordManager.js";
 
-function showRecordMenu(callback) {
+export function showRecordMenu(callback) {
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
@@ -27,9 +27,9 @@ function showRecordMenu(callback) {
             rl.question("Notes (optional): ", (notes) => {
               try {
                 const record = recordVisit(appointmentId, diagnosis, notes);
-                console.log("\n Medical record created:", record);
+                console.log("\nMedical record created:", record);
               } catch (err) {
-                console.log("\n Error:", err.message);
+                console.log("\nError:", err.message);
               }
               rl.close();
               if (callback) callback();
@@ -43,9 +43,9 @@ function showRecordMenu(callback) {
               rl.question("Duration in days: ", (days) => {
                 try {
                   const updated = addPrescription(recordId, medication, dosage, days);
-                  console.log("\n Prescription added:", updated);
+                  console.log("\nPrescription added:", updated);
                 } catch (err) {
-                  console.log("\n Error:", err.message);
+                  console.log("\nError:", err.message);
                 }
                 rl.close();
                 if (callback) callback();
@@ -56,14 +56,14 @@ function showRecordMenu(callback) {
       } else if (choice === "3") {
         rl.question("Patient ID (e.g. PAT-0001): ", (patientId) => {
           const history = getRecordsOfPatient(patientId);
-          console.log("\n Patient Records:", history);
+          console.log("\nPatient Records:", history);
           rl.close();
           if (callback) callback();
         });
       } else if (choice === "4") {
         rl.question("Enter diagnosis keyword: ", (keyword) => {
           const results = searchRecordsByDiagnosis(keyword);
-          console.log("\n Search Results:", results);
+          console.log("\nSearch Results:", results);
           rl.close();
           if (callback) callback();
         });
@@ -72,11 +72,9 @@ function showRecordMenu(callback) {
         if (callback) callback();
       }
     } catch (error) {
-      console.log("\n Error:", error.message);
+      console.log("\nError:", error.message);
       rl.close();
       if (callback) callback();
     }
   });
 }
-
-module.exports = { showRecordMenu };
