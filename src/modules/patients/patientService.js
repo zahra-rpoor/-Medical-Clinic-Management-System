@@ -1,126 +1,225 @@
- 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { readJSON, writeJSON } from "../../utils/filemanager.js";
 import { generateId } from "../../utils/idGenerator.js";
 
-// Get the current file directory in ES Modules
+// =====================================
+// File paths and data
+// =====================================
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Patients JSON file path
 const patientsFilePath = path.join(
     __dirname,
     "../../data/patients.json"
 );
 
-// Load patients from JSON file
 let patients = readJSON(patientsFilePath);
 
-// Save patients to JSON file
+// =====================================
+// Save patients
+// =====================================
+
 function savePatients() {
     writeJSON(patientsFilePath, patients);
 }
 
+// =====================================
+// Get all patients
+// =====================================
 
-// ==================================
-// 1. Patient lookup functions
-// ==================================
-
-function getPatientById(patientId) {
-    return patients.find(patient => patient.id === patientId);
-}
-
-function getActivePatients() {
-    return patients.filter(patient => patient.status === "active");
-}
-
-function getAllPatients() {
+export function getAllPatients() {
     return [...patients];
 }
 
+// =====================================
+// Get patient by ID
+// =====================================
 
-// ==================================
-// 2. Patient validation
-// ==================================
+export function getPatientById(patientId) {
+    return patients.find(patient => {
+        return patient.id === patientId;
+    });
+}
+
+// =====================================
+// Get active patients
+// =====================================
+
+export function getActivePatients() {
+    return patients.filter(patient => {
+        return patient.status === "active";
+    });
+}
+
+// =====================================
+// Validate patient information
+// =====================================
 
 function validatePatient(patient) {
 
-    if (!patient.fullName || patient.fullName.trim() === "") {
-        return "Patient name is required!";
+    if (!patient.fullName || !patient.fullName.trim()) {
+        throw new Error("Patient name is required.");
     }
 
-    const age = Number(patient.age);
-
-    if (!Number.isInteger(age) || age <= 0) {
-        return "Please enter a valid age!";
+    if (
+        !Number.isInteger(Number(patient.age)) ||
+        Number(patient.age) <= 0
+    ) {
+        throw new Error("Age must be a positive integer.");
     }
 
-    if (!patient.phone || String(patient.phone).trim() === "") {
-        return "Phone number is required!";
+    if (!patient.phone || !patient.phone.trim()) {
+        throw new Error("Phone number is required.");
     }
 
-    if (!patient.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patient.email)) {
-        return "Please enter a valid email!";
-    }
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    return true;
+    if (!emailPattern.test(patient.email)) {
+        throw new Error("Invalid email address.");
+    }
 }
 
+// =====================================
+// Check duplicate information
+// =====================================
 
-// ==================================
-// 3. Register a new patient
-// ==================================
+function hasDuplicatePatient(phone, email, excludedId = null) {
 
-function registerPatient(patient) {
+    return patients.some(patient => {
 
-    const validation = validatePatient(patient);
+        if (patient.id === excludedId) {
+            return false;
+        }
 
-    if (validation !== true) {
-        return validation;
-    }
+        return (
+            patient.phone === phone ||
+            patient.email.toLowerCase() === email.toLowerCase()
+        );
+    });
+}
 
-    // Check for duplicate phone or email
-    const duplicatePatient = patients.some(existingPatient =>
-        existingPatient.phone === String(patient.phone).trim() ||
-        existingPatient.email.toLowerCase() === patient.email.trim().toLowerCase()
-    );
+// =====================================
+// Add new patient
+// =====================================
 
-    if (duplicatePatient) {
-        return "A patient with this phone number or email already exists!";
+export function addPatient(patientData) {
+
+    const newPatientData = {
+        fullName: patientData.fullName.trim(),
+        age: Number(patientData.age),
+        phone: patientData.phone.trim(),
+        email: patientData.email.trim()
+    };
+
+    validatePatient(newPatientData);
+
+    if (
+        hasDuplicatePatient(
+            newPatientData.phone,
+            newPatientData.email
+        )
+    ) {
+        throw new Error("Phone number or email already exists.");
     }
 
     const newPatient = {
         id: generateId("PAT", patients),
-        fullName: patient.fullName.trim(),
-        age: Number(patient.age),
-        phone: String(patient.phone).trim(),
-        email: patient.email.trim().toLowerCase(),
+        ...newPatientData,
         status: "active"
     };
 
     patients.push(newPatient);
+
     savePatients();
 
     return newPatient;
 }
 
+// =====================================
+// Update patient
+// =====================================
 
-// ==================================
-// 4. Deactivate a patient
-// ==================================
-
-function deactivatePatient(patientId) {
+export function updatePatient(patientId, updateData) {
 
     const patient = getPatientById(patientId);
 
     if (!patient) {
-        return "Patient not found!";
+        throw new Error("Patient not found.");
+    }
+
+    const allowedFields = [
+        "fullName",
+        "age",
+        "phone",
+        "email"
+    ];
+
+    const updatedData = {};
+
+    allowedFields.forEach(field => {
+
+        if (updateData[field] !== undefined) {
+            updatedData[field] = updateData[field];
+        }
+    });
+
+    const updatedPatient = {
+        ...patient,
+        ...updatedData
+    };
+
+    updatedPatient.fullName =
+        updatedPatient.fullName.trim();
+
+    updatedPatient.phone =
+        updatedPatient.phone.trim();
+
+    updatedPatient.email =
+        updatedPatient.email.trim();
+
+    updatedPatient.age = Number(updatedPatient.age);
+
+    validatePatient(updatedPatient);
+
+    if (
+        hasDuplicatePatient(
+            updatedPatient.phone,
+            updatedPatient.email,
+            patientId
+        )
+    ) {
+        throw new Error("Phone number or email already exists.");
+    }
+
+    Object.assign(patient, updatedData);
+
+    patient.fullName = updatedPatient.fullName;
+    patient.phone = updatedPatient.phone;
+    patient.email = updatedPatient.email;
+    patient.age = updatedPatient.age;
+
+    savePatients();
+
+    return patient;
+}
+
+// =====================================
+// Deactivate patient
+// =====================================
+
+export function deactivatePatient(patientId) {
+
+    const patient = getPatientById(patientId);
+
+    if (!patient) {
+        throw new Error("Patient not found.");
     }
 
     if (patient.status === "inactive") {
-        return "This patient is already inactive!";
+        throw new Error("Patient is already inactive.");
     }
 
     patient.status = "inactive";
@@ -130,172 +229,87 @@ function deactivatePatient(patientId) {
     return patient;
 }
 
+// =====================================
+// Search patient by name
+// =====================================
 
-// ==================================
-// 5. Update patient information
-// ==================================
+export function searchPatientByName(name) {
 
-function updatePatient(patientId, updateData) {
+    return patients.filter(patient => {
 
-    const patient = getPatientById(patientId);
-
-    if (!patient) {
-        return "Patient not found!";
-    }
-
-    // Only these fields can be updated
-    const allowedFields = ["fullName", "age", "phone", "email"];
-
-    const cleanUpdateData = {};
-
-    for (const field of allowedFields) {
-        if (updateData[field] !== undefined) {
-            cleanUpdateData[field] = updateData[field];
-        }
-    }
-
-    const updatedPatient = {
-        ...patient,
-        ...cleanUpdateData
-    };
-
-    const validation = validatePatient(updatedPatient);
-
-    if (validation !== true) {
-        return validation;
-    }
-
-    // Check duplicate phone or email, excluding this patient
-    const duplicatePatient = patients.some(existingPatient =>
-        existingPatient.id !== patientId &&
-        (
-            existingPatient.phone === String(updatedPatient.phone).trim() ||
-            existingPatient.email.toLowerCase() === updatedPatient.email.trim().toLowerCase()
-        )
-    );
-
-    if (duplicatePatient) {
-        return "Another patient already uses this phone number or email!";
-    }
-
-    Object.assign(patient, {
-        fullName: updatedPatient.fullName.trim(),
-        age: Number(updatedPatient.age),
-        phone: String(updatedPatient.phone).trim(),
-        email: updatedPatient.email.trim().toLowerCase()
+        return patient.fullName
+            .toLowerCase()
+            .includes(name.toLowerCase());
     });
-
-    savePatients();
-
-    return patient;
 }
 
+// =====================================
+// Search patient by phone
+// =====================================
 
-// ==================================
-// 6. Patient pagination
-// ==================================
+export function searchPatientByPhone(phone) {
 
-let currentPage = 1;
-const pageLimit = 5;
+    return patients.filter(patient => {
 
-function getPatientPaginated(page, limit) {
+        return patient.phone.includes(phone);
+    });
+}
 
-    if (!Number.isInteger(page) || page < 1 ||
-        !Number.isInteger(limit) || limit < 1) {
-        return [];
+// =====================================
+// Filter patients by status
+// =====================================
+
+export function searchPatientByStatus(status) {
+
+    return patients.filter(patient => {
+        return patient.status === status;
+    });
+}
+
+// =====================================
+// Pagination
+// =====================================
+
+export function getPatientPaginated(page = 1, limit = 5) {
+
+    if (
+        !Number.isInteger(page) ||
+        !Number.isInteger(limit) ||
+        page < 1 ||
+        limit < 1
+    ) {
+        throw new Error("Invalid pagination values.");
     }
 
-    const totalPages = Math.ceil(patients.length / limit);
+    const totalPatients = patients.length;
 
-    if (page > totalPages) {
-        return [];
-    }
+    const totalPages = Math.ceil(totalPatients / limit);
 
     const startIndex = (page - 1) * limit;
 
-    return patients.slice(startIndex, startIndex + limit);
-}
-
-function showCurrentPage() {
-
-    const totalPages = Math.ceil(patients.length / pageLimit);
+    const paginatedPatients = patients.slice(
+        startIndex,
+        startIndex + limit
+    );
 
     return {
-        page: currentPage,
+        patients: paginatedPatients,
+        currentPage: page,
         totalPages,
-        patients: getPatientPaginated(currentPage, pageLimit)
+        totalPatients
     };
 }
 
-function nextPage() {
+// =====================================
+// Get patient profile
+// =====================================
 
-    const totalPages = Math.ceil(patients.length / pageLimit);
-
-    if (currentPage < totalPages) {
-        currentPage++;
-    }
-
-    return showCurrentPage();
-}
-
-function previousPage() {
-
-    if (currentPage > 1) {
-        currentPage--;
-    }
-
-    return showCurrentPage();
-}
-
-
-// ==================================
-// 7. Patient search functions
-// ==================================
-
-function searchPatientByName(name) {
-
-    if (!name || typeof name !== "string") {
-        return [];
-    }
-
-    return patients.filter(patient =>
-        patient.fullName.toLowerCase().includes(name.trim().toLowerCase())
-    );
-}
-
-function searchPatientByPhone(phone) {
-
-    if (!phone) {
-        return [];
-    }
-
-    return patients.filter(patient =>
-        patient.phone.includes(String(phone).trim())
-    );
-}
-
-function searchPatientByStatus(status) {
-
-    const validStatuses = ["active", "inactive"];
-
-    if (!validStatuses.includes(status)) {
-        return [];
-    }
-
-    return patients.filter(patient => patient.status === status);
-}
-
-
-// ==================================
-// 8. Patient profile
-// ==================================
-
-function getPatientProfile(patientId) {
+export function getPatientProfile(patientId) {
 
     const patient = getPatientById(patientId);
 
     if (!patient) {
-        return "Patient not found!";
+        throw new Error("Patient not found.");
     }
 
     return {
@@ -303,46 +317,215 @@ function getPatientProfile(patientId) {
     };
 }
 
+// =====================================
+// Patient menu
+// =====================================
 
-// ==================================
-// 9. Export public functions
-// ==================================
+export async function showPatientMenu(rl) {
 
-export {
-    getPatientById,
-    getActivePatients,
-    getAllPatients,
-    validatePatient,
-    registerPatient,
-    deactivatePatient,
-    updatePatient,
-    getPatientPaginated,
-    showCurrentPage,
-    nextPage,
-    previousPage,
-    searchPatientByName,
-    searchPatientByPhone,
-    searchPatientByStatus,
-    getPatientProfile
-};
+    while (true) {
 
+        console.log("\n========== Patient Management ==========");
+        console.log("1. Register New Patient");
+        console.log("2. View All Patients");
+        console.log("3. Search Patient by ID");
+        console.log("4. Search Patient by Name");
+        console.log("5. Search Patient by Phone");
+        console.log("6. Update Patient");
+        console.log("7. Deactivate Patient");
+        console.log("8. View Patient Profile");
+        console.log("9. Back to Main Menu");
 
-async function showPatientMenu() {
-   switch (patientChoice) {
-    case "1":
-        promptNewPatient();
-        break;
-    case "2":
-        getAllPatients();
-        break;
-    case "3":
-        const id = await rl.question("Enter patient ID: ");
-        const result = getPatientById(id);
-        console.log(result);
-        break;
-    case "4":
-        
+        const choice = await rl.question(
+            "Please choose an option: "
+        );
 
-   }
+        try {
 
+            switch (choice) {
+
+                case "1": {
+
+                    const fullName = await rl.question("Full name: ");
+                    const age = await rl.question("Age: ");
+                    const phone = await rl.question("Phone: ");
+                    const email = await rl.question("Email: ");
+
+                    const patient = addPatient({
+                        fullName,
+                        age,
+                        phone,
+                        email
+                    });
+
+                    console.log("\nPatient registered successfully!");
+                    console.table([patient]);
+
+                    break;
+                }
+
+                case "2": {
+
+                    let page = 1;
+                    const limit = 5;
+
+                    while (true) {
+
+                        const result = getPatientPaginated(page, limit);
+
+                        console.log(
+                            `\nPage ${result.currentPage} of ${result.totalPages}`
+                        );
+
+                        console.table(result.patients);
+
+                        console.log("N. Next page");
+                        console.log("P. Previous page");
+                        console.log("B. Back");
+
+                        const pageChoice = await rl.question(
+                            "Choose an option: "
+                        );
+
+                        if (
+                            pageChoice.toLowerCase() === "n" &&
+                            page < result.totalPages
+                        ) {
+                            page++;
+                        }
+                        else if (
+                            pageChoice.toLowerCase() === "p" &&
+                            page > 1
+                        ) {
+                            page--;
+                        }
+                        else if (pageChoice.toLowerCase() === "b") {
+                            break;
+                        }
+                        else {
+                            console.log("Invalid choice.");
+                        }
+                    }
+
+                    break;
+                }
+
+                case "3": {
+
+                    const id = await rl.question("Enter patient ID: ");
+
+                    const patient = getPatientById(id.trim());
+
+                    if (!patient) {
+                        console.log("Patient not found.");
+                    } else {
+                        console.table([patient]);
+                    }
+
+                    break;
+                }
+
+                case "4": {
+
+                    const name = await rl.question("Enter patient name: ");
+
+                    const results = searchPatientByName(name.trim());
+
+                    console.table(results);
+
+                    break;
+                }
+
+                case "5": {
+
+                    const phone = await rl.question("Enter phone number: ");
+
+                    const results = searchPatientByPhone(phone.trim());
+
+                    console.table(results);
+
+                    break;
+                }
+
+                case "6": {
+
+                    const id = await rl.question("Enter patient ID: ");
+
+                    const patient = getPatientById(id.trim());
+
+                    if (!patient) {
+                        console.log("Patient not found.");
+                        break;
+                    }
+
+                    console.log("Leave a field empty to keep its current value.");
+
+                    const fullName = await rl.question(
+                        `Full name (${patient.fullName}): `
+                    );
+
+                    const age = await rl.question(
+                        `Age (${patient.age}): `
+                    );
+
+                    const phone = await rl.question(
+                        `Phone (${patient.phone}): `
+                    );
+
+                    const email = await rl.question(
+                        `Email (${patient.email}): `
+                    );
+
+                    const updatedPatient = updatePatient(patient.id, {
+
+                        fullName: fullName || patient.fullName,
+                        age: age || patient.age,
+                        phone: phone || patient.phone,
+                        email: email || patient.email
+
+                    });
+
+                    console.log("Patient updated successfully.");
+                    console.table([updatedPatient]);
+
+                    break;
+                }
+
+                case "7": {
+
+                    const id = await rl.question("Enter patient ID: ");
+
+                    const patient = deactivatePatient(id.trim());
+
+                    console.log("Patient deactivated successfully.");
+                    console.table([patient]);
+
+                    break;
+                }
+
+                case "8": {
+
+                    const id = await rl.question("Enter patient ID: ");
+
+                    const profile = getPatientProfile(id.trim());
+
+                    console.log("\nPatient Profile:");
+                    console.table([profile.patientInfo]);
+
+                    break;
+                }
+
+                case "9":
+                    return;
+
+                default:
+                    console.log("Invalid choice. Please try again.");
+            }
+
+        } catch (error) {
+
+            console.log(`Error: ${error.message}`);
+
+        }
+    }
 }

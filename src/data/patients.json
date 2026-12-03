@@ -1,27 +1,8 @@
-[
-  {
-    "id": "PAT-0001",
-    "fullName": "Sara Mustamendi",
-    "age": 22,
-    "phone": "0789900300",
-    "email": "sara.m@gmail.com",
-    "status": "active"
-  },
-  {
-    "id": "PAT-0002",
-    "fullName": "Zahra Razaee",
-    "age": 42,
-    "phone": "0785500440",
-    "email": "zahra.r@gmail.com",
-    "status": "active"
-  },
-  {
-    "id": "PAT-0003",
-    "fullName": "Qasim Naeme",
-    "age": 32,
-    "phone": "0789700354",
-    "email": "qasim.n@gmail.com",
-    "status": "active"
-  }
-]
-
+{
+  "id": "PAT-0001",
+  "fullName": "Fatima Rahimi",
+  "age": 34,
+  "phone": "0700000000",
+  "email": "fatima@example.com",
+  "status": "active"
+}
