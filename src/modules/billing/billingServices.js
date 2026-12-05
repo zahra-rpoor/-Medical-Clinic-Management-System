@@ -7,8 +7,7 @@ import{
 } from "../../utils/filemanager.js";
 
 // ID generator
-import{
-   generateId, } from"../../utils/idGenerator.js";
+import{ generateId, } from"../../utils/idGenerator.js";
 
 // validators
 import{
@@ -17,15 +16,14 @@ import{
    validatePercentage,
 } from "../../utils/validator.js";
 
-//developer 2
+//developer 2 Doctor & Services
 import { getServiceById } from "../doctors/doctorService.js";
 
 //developer 3
-import {getAllAppointments } from "../appoinments/appoinmentService.js";
+import {getAllAppointments } from "../appointments/appointmentService.js";
 
 //developer 1
 import {getPatientById } from "../patients/patientService.js";
-
 
 // 1. Bills Data
 
@@ -34,7 +32,7 @@ const bills = readJSON("src/data/bills.json", []);
 
 // Bills
 
-function creatBill (patientId, patientName,appointmentId, serviceName, serviceFee, discountPercent = 0) {
+function createBill (patientId, patientName,appointmentId, serviceName, serviceFee, discountPercent = 0) {
 
    // valid Patient Information
    if (!validateRequiredFields([
@@ -68,8 +66,8 @@ function creatBill (patientId, patientName,appointmentId, serviceName, serviceFe
       return;
    }
 
-   const discountAmount = serviceFee * (discountPercent / 100);
-   const total = serviceFee - discountAmount;
+   const discountAmount = roundMoney(serviceFee * (discountPercent / 100));
+   const total = roundMoney(serviceFee - discountAmount);
 
    const newBill = {
       id: generateId("BIL", bills),
@@ -96,7 +94,7 @@ function creatBill (patientId, patientName,appointmentId, serviceName, serviceFe
 }
 
 // creat bill form completed appointment
-function creatBillFromAppointment(appointmentId, discountPercent = 0) {
+function createBillFromAppointment(appointmentId, discountPercent = 0) {
    // get all appointments
    const appoinments = getAllAppointments();
 
@@ -138,7 +136,7 @@ if (!patient) {
 const serviceFee = service.fee;
 
 //creat the bill
-return creatBill(
+return createBill(
    appoinment.patientId,
    patient.fullName,
    appoinment.id,
@@ -254,7 +252,7 @@ function hasOutstandingDebt (patientId) {
 }
 // Get Unpaid Bills
 
-function getunpaidBills() {
+function getUnpaidBills() {
    const unpaidBills = bills.filter(bill => {
       return bill.paymentStatus !== "paid";
    });
@@ -280,14 +278,13 @@ function getAllBills() {
 // Export Functions
 
 export  {
-   creatBill,
    displayBill,
    recordPayment,
    getBillById,
    getBillsByPatientId,
    hasOutstandingDebt,
-   getunpaidBills,
+   getUnpaidBills,
    getTotalOutstandingDebt,
    getAllBills,
-   creatBillFromAppointment,
+   createBillFromAppointment,
 };
