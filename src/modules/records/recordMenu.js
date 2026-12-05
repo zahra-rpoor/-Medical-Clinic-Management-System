@@ -74,11 +74,11 @@ export function showRecordMenu(callback) {
           try {
             const summary = getVisitSummary(recordId);
             console.log("\n=== Visit Summary ===");
-            console.log(Record ID: ${summary.recordId} | Date: ${summary.visitDate});
-            console.log(Patient: ${summary.patient.name} (${summary.patient.id}));
-            console.log(Doctor: ${summary.doctor.name} (${summary.doctor.id}));
-            console.log(Diagnosis: ${summary.diagnosis});
-            console.log(Notes: ${summary.notes || "None"});
+            console.log(`Record ID: ${summary.recordId} | Date: ${summary.visitDate}`);
+            console.log(`Patient: ${summary.patient.name} (${summary.patient.id})`);
+            console.log(`Doctor: ${summary.doctor.name} (${summary.doctor.id})`);
+            console.log(`Diagnosis: ${summary.diagnosis}`);
+            console.log(`Notes: ${summary.notes || "None"}`);
             console.log("Prescriptions:", summary.prescriptions);
           } catch (err) {
             console.log("\nError:", err.message);

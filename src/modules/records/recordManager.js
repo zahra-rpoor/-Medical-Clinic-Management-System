@@ -7,7 +7,7 @@ import { getPatientById } from "../patients/patientService.js";
 import { getDoctorById } from "../doctors/doctors.js";
 
 const __filename = fileURLToPath(import.meta.url);
-const dirname = path.dirname(filename);
+const __dirname = path.dirname(filename);
 
 const recordsFilePath = path.join(__dirname, "../../data/records.json");
 
@@ -16,21 +16,18 @@ export function recordVisit(appointmentId, diagnosis, notes = "") {
   const appointments = getAllAppointments();
   const records = readJSON(recordsFilePath, []);
 
-  // Check for availability of appointment via Appointments module
   const appointment = appointments.find((apt) => apt.id === appointmentId);
   if (!appointment) {
-    throw new Error(Appointment with ID ${appointmentId} not found.);
+    throw new Error(`Appointment with ID ${appointmentId} not found.`);
   }
 
-  // Check whether the appointment is completed
   if (appointment.status !== "completed") {
     throw new Error("Medical record can only be created for completed appointments.");
   }
 
-  // Avoid creating duplicate medical records for the same appointment
   const alreadyRecorded = records.find((rec) => rec.appointmentId === appointmentId);
   if (alreadyRecorded) {
-    throw new Error(A medical record already exists for appointment ${appointmentId}.);
+    throw new Error(`A medical record already exists for appointment ${appointmentId}.`);
   }
 
   if (!diagnosis || diagnosis.trim() === "") {
@@ -60,10 +57,10 @@ export function addPrescription(recordId, medication, dosage, durationDays) {
   const record = records.find((rec) => rec.id === recordId);
 
   if (!record) {
-    throw new Error(Medical record with ID ${recordId} not found.);
+    throw new Error(`Medical record with ID ${recordId} not found.`);
   }
 
-  if (!medication  medication.trim() === ""  !dosage || dosage.trim() === "") {
+  if (!medication || medication.trim() === "" || !dosage || dosage.trim() === "") {
     throw new Error("Medication and dosage are required.");
   }
 
@@ -114,11 +111,11 @@ export function getVisitSummary(recordId) {
   const record = records.find((rec) => rec.id === recordId);
 
   if (!record) {
-    throw new Error(Medical record with ID ${recordId} not found.);
-  }const patient = getPatientById(record.patientId);
-  const doctor = getDoctorById(record.doctorId);
+    throw new Error(`Medical record with ID ${recordId} not found.`);
+  }
 
-  return {
+  const patient = getPatientById(record.patientId);
+  const doctor = getDoctorById(record.doctorId);return {
     recordId: record.id,
     appointmentId: record.appointmentId,
     visitDate: record.visitDate,
