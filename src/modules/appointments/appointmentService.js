@@ -2,16 +2,27 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readJSON, writeJSON } from "../../utils/filemanager.js";
+import { getPatientById } from "../patients/patientService.js";
+import {
+    validateDate,
+    validateTime,
+    validateRequiredFields
+} from "../../utils/validator.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // import from doctor and service management
 import {
-    isDoctorAvailable,
-    getServiceById
-} from "../doctors/doctorService.js";
-// import from id generator 
+   
+    getAllDoctors,
+    getDoctorById,
+    getAllServices,
+    getServiceById,
+    isDoctorAvailable
+} from "../doctors/doctors.js";
+
+// import from id generator   
 import { generateId } from "../../utils/idGenerator.js";
 const appointmentsFilePath = path.join(
     __dirname,
@@ -24,19 +35,19 @@ const appointments = readJSON(appointmentsFilePath)
 
 
 
-// mock data should be cleaned once JSON data is here
-const patients = [
-    {
-        id: 101,
-        name: "Ahmad",
-        status: "active"
-    },
-    {
-        id: 102,
-        name: "Sara",
-        status: "inactive"
-    }
-];
+// // mock data should be cleaned once JSON data is here
+// const patients = [
+//     {
+//         id: 101,
+//         name: "Ahmad",
+//         status: "active"
+//     },
+//     {
+//         id: 102,
+//         name: "Sara",
+//         status: "inactive"
+//     }
+// ];
 
 
 
@@ -50,14 +61,14 @@ const patients = [
 //   patient and doctors loojup functions
 // ===============================
 
-// looking for patients through id, return undefine if there isn't any
-function getPatientById(patientId) {
-    const patient = patients.find(patient => {
-        return patient.id === patientId;
-    });
+// // looking for patients through id, return undefine if there isn't any
+// function getPatientById(patientId) {
+//     const patient = patients.find(patient => {
+//         return patient.id === patientId;
+//     });
     
-    return patient;
-}
+//     return patient;
+// }
 
 // cheking for doctor's availibality and activness through id
 
@@ -84,7 +95,10 @@ function getPatientById(patientId) {
 // avoids double booking)
 function bookAppointment(patientId, doctorId, serviceId, date, time){
     
-    
+    if (!validateRequiredFields([patientId, doctorId, serviceId, date, time])) {
+    console.log("All appointment fields are required.");
+    return;
+}
     
     // does the patient exist and is active?
     const patient = getPatientById(patientId)
@@ -100,18 +114,20 @@ function bookAppointment(patientId, doctorId, serviceId, date, time){
         return
     }
     // Check date validation
-if (!isValidDate(date)) {
+    if (!validateDate(date)) {
     console.log("Invalid date.");
     return;
 }
 
+
     // is the doctor active and availibel
     // const doctor = getDoctorById(doctorId) was removed
     // Validate time format
-if (!isValidTime(time)) {
+    if (!validateTime(time)) {
     console.log("Invalid time format. Use HH:MM.");
     return;
 }
+
 
 // Check doctor's availability
 const isAvailable = isDoctorAvailable(doctorId, date, time);
@@ -271,6 +287,14 @@ if (!isAvailable) {
            return appointments;
             
         }
+
+
+        // Get one appointment by ID
+    function getAppointmentById(appointmentId) {
+    return appointments.find(appointment => {
+        return appointment.id === appointmentId;
+    });
+}
         
         
         
@@ -294,6 +318,13 @@ if (!isAvailable) {
             })
             return doctorAppointments
         }
+        function getAppointmentsOfPatient(patientId) {
+           return getAppointmentsByPatient(patientId);
+}
+
+      function getAppointmentsOfDoctor(doctorId) {
+           return getAppointmentsByDoctor(doctorId);
+}
 
 
 
@@ -315,12 +346,7 @@ if (!isAvailable) {
             return dailyAppointments
         }
        
-        // check for time form validation
-        function isValidTime(time) {
-       const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
-       return timePattern.test(time);
-         }
-          
+        
 
 
         //  validate appointmnet by status
@@ -349,22 +375,8 @@ if (!isAvailable) {
 
 
         //  check for date format validation
-        function isValidDate(date){
-            const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-
-            if(!datePattern.test(date)){
-                return false;
-            }
-
-           const [year, month, day] = date.split("-").map(Number);
-
-    const parsedDate = new Date(Date.UTC(year, month - 1, day));
-
-    return parsedDate.getUTCFullYear() === year &&
-           parsedDate.getUTCMonth() === month - 1 &&
-           parsedDate.getUTCDate() === day;
-
-        }
+     
+        
         
 // ======================
 // reschedual appointments function 4
@@ -372,17 +384,22 @@ if (!isAvailable) {
 
         
         // function to rescedual an appoinment also checks for interference
-        function rescheduleAppointment(appointmentId, newDate, newTime){
-            const appointment = appointments.find(appointment => {
-                return appointment.id === appointmentId;
-                
-            })
-            
-            if(!appointment){
-                console.log("Appointment not found.")
-                return
-            }
-            
+        function rescheduleAppointment(appointmentId, newDate, newTime) {
+
+         if (!validateRequiredFields([appointmentId, newDate, newTime])) {
+        console.log("All rescheduling fields are required.");
+        return;
+    }
+
+    const appointment = appointments.find(appointment => {
+        return appointment.id === appointmentId;
+    });
+
+    if (!appointment) {
+        console.log("Appointment not found.");
+        return;
+    }
+          
             
             if (appointment.status === "cancelled"){
                 console.log("Cannot rescedule a cancelled appointmnent")
@@ -391,15 +408,17 @@ if (!isAvailable) {
             
 
 // validate the new time format 
-           if (!isValidTime(newTime)){
-            console.log("Invalid time format. Use HH:MM")
-            return
-           }
+if (!validateTime(newTime)) {
+    console.log("Invalid time format. Use HH:MM");
+    return;
+}
+       
            // Validate the new date
-if (!isValidDate(newDate)) {
+           if (!validateDate(newDate)) {
     console.log("Invalid date.");
     return;
 }
+
 
 
         // Check whether the doctor works on the new date
@@ -475,10 +494,14 @@ export {
     completeAppointment,
     rescheduleAppointment,
     getAllAppointments,
+    getAppointmentById,
     getAppointmentsByPatient,
     getAppointmentsByDoctor,
+    getAppointmentsOfPatient,
+    getAppointmentsOfDoctor,
     getAppointmentsByDate,
-    getAppointmentsByStatus
+    getAppointmentsByStatus,
+    
 };
 
 
