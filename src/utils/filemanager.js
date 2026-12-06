@@ -14,7 +14,7 @@ export function readJSON(filePath, defaultDate = []) {
         
         const data = fs.readFileSync(filePath, "utf-8");
 
-        return data.trim() ? readJSON.parse(data) : defaultDate;
+        return data.trim() ? JSON.parse(data) : defaultDate;
     } catch (error) {
         console.log("Error reading JSON file:", error.message);
         return defaultDate;

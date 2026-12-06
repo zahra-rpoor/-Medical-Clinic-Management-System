@@ -2,9 +2,15 @@
 
 export function
 validateRequiredFields(fields) {
-    return fields.every(field =>
-        field !== undefined && field !== null && field !== "" 
-    );
+    return fields.every(field => {
+        if (field === undefined || field === null)
+            return false;
+        if (typeof field === "string") {
+            return field.trim().length > 0;
+        }
+        return true;
+    });
+    
 }
 
 // Validate email
@@ -37,5 +43,5 @@ export function validatePercentage(value) {
 export function validateTime(time) {
     return /^([01]\d|2[0-3]):([0-5]\d)$/.test(time);
 }
-
+*/
 

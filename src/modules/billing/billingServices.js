@@ -25,6 +25,11 @@ import {getAllAppointments } from "../appointments/appointmentService.js";
 //developer 1
 import {getPatientById } from "../patients/patientService.js";
 
+//Rond money to 2 decimal places
+function roundMoney(amount) {
+   return Math.round((amount + Number.EPSILON) * 100) /100;
+}
+
 // 1. Bills Data
 
 const bills = readJSON("src/data/bills.json", []);
@@ -200,7 +205,7 @@ function recordPayment(billId, amount) {
       return;
    }
 
-   bill.amountPaid += amount;
+   bill.amountPaid = roundMoney(bill.amountPaid + amount);
 
    bill.remainingBalance = bill.total - bill.amountPaid;
 
@@ -266,13 +271,13 @@ function getTotalOutstandingDebt () {
    for (const bill of bills) {
       totalDebt += bill.remainingBalance; 
    }
-   return totalDebt;
+   return roundMoney(totalDebt);
 }
 
 // Git All Bills
 
 function getAllBills() {
-   return bills;
+   return [...bills];
 }
 
 // Export Functions
