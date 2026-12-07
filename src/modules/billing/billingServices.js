@@ -17,7 +17,7 @@ import{
 } from "../../utils/validator.js";
 
 //developer 2 Doctor & Services
-import { getServiceById } from "../doctors/doctorService.js";
+import { getServiceById } from "../doctors/doctors.js";
 
 //developer 3
 import {getAllAppointments } from "../appointments/appointmentService.js";
