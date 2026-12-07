@@ -35,7 +35,7 @@ export function validatePercentage(value) {
 }
 
 //validate date
-/*export function validateDate (date) {
+export function validateDate (date) {
     return !isNaN(Date.parse(date));
 }
 
@@ -43,5 +43,3 @@ export function validatePercentage(value) {
 export function validateTime(time) {
     return /^([01]\d|2[0-3]):([0-5]\d)$/.test(time);
 }
-*/
-

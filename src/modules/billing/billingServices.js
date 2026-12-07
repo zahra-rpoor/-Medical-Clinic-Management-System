@@ -207,7 +207,7 @@ function recordPayment(billId, amount) {
 
    bill.amountPaid = roundMoney(bill.amountPaid + amount);
 
-   bill.remainingBalance = bill.total - bill.amountPaid;
+   bill.remainingBalance = roundMoney(bill.total - bill.amountPaid);
 
    if (bill.remainingBalance === 0) {
       bill.paymentStatus = "paid";
