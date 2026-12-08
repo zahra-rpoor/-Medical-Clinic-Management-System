@@ -1,13 +1,13 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readJSON, writeJSON } from "../../utils/fileManager.js";
+import { readJSON, writeJSON } from "../../utils/filemanager.js";
 import { generateId } from "../../utils/idGenerator.js";
 import { getAllAppointments } from "../appointments/appointmentService.js";
 import { getPatientById } from "../patients/patientService.js";
 import { getDoctorById } from "../doctors/doctors.js";
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(filename);
+const __dirname = path.dirname(__filename);
 
 const recordsFilePath = path.join(__dirname, "../../data/records.json");
 
