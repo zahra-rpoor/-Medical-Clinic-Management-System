@@ -1,5 +1,5 @@
 [
-    {
+  {
     "id": "DOC-0001",
     "name": "Dr. Ahmad",
     "specialty": "Cardiology",
@@ -16,5 +16,20 @@
       "start": "08:00",
       "end": "16:00"
     }
+  },
+  {
+    "name": "Dr. Sara",
+    "specialty": "Neurology",
+    "workingDays": [
+      "Monday",
+      "Tuesday",
+      "Wednesday"
+    ],
+    "workingHours": {
+      "start": "10:00",
+      "end": "16:00"
+    },
+    "id": "DOC-0002",
+    "status": "inactive"
   }
 ]

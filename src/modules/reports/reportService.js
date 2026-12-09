@@ -468,7 +468,7 @@ export function getBillingReport(bills = []) {
     });
 
     const partialBills = bills.filter(bill => {
-        return bill.paymentStatus === "partial";
+        return bill.paymentStatus === "partially paid"
     });
 
     const totalBilled = bills.reduce((total, bill) => {
@@ -511,7 +511,7 @@ export function getBillsByPatientId(bills = [], patientId) {
 // Get bills by payment status
 export function getBillsByPaymentStatus(bills = [], status) {
 
-    const validStatuses = ["paid", "unpaid", "partial"];
+    const validStatuses = ["paid", "unpaid", "partially paid"];
 
     if (!isValidArray(bills) || !validStatuses.includes(status)) {
         return [];
@@ -533,7 +533,7 @@ export function getPendingBills(bills = []) {
     return bills.filter(bill => {
         return (
             bill.paymentStatus === "unpaid" ||
-            bill.paymentStatus === "partial"
+            bill.paymentStatus === "partially paid"
         );
     });
 };

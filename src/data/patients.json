@@ -158,5 +158,13 @@
     "phone": "0784678901",
     "email": "sadaf.waziri@gmail.com",
     "status": "active"
+  },
+  {
+    "id": "PAT-0021",
+    "fullName": "Zahra",
+    "age": 18,
+    "phone": "07000000",
+    "email": "Zahra@gmail.com",
+    "status": "inactive"
   }
 ]

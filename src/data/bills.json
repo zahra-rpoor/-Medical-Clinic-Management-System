@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "BIL-0001",
+    "patientId": "PAT-0001",
+    "patientName": "Fatima Rahimi",
+    "appointmentId": "APT-0002",
+    "serviceName": "General Checkup",
+    "serviceFee": 500,
+    "discountPercent": 0,
+    "discountAmount": 0,
+    "total": 500,
+    "amountPaid": 500,
+    "remainingBalance": 0,
+    "paymentStatus": "paid"
+  }
+]

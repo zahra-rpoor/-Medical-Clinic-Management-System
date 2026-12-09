@@ -1,9 +1,16 @@
 [
-     {
+  {
     "id": "SRV-0001",
     "name": "General Checkup",
     "fee": 500,
     "duration": 30,
     "status": "active"
-  } 
+  },
+  {
+    "name": "Dental Checkup",
+    "fee": 1000,
+    "duration": 45,
+    "id": "SRV-0002",
+    "status": "inactive"
+  }
 ]

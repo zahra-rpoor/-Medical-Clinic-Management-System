@@ -1,3 +1,4 @@
+
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readJSON, writeJSON } from "../../utils/filemanager.js";
@@ -13,120 +14,178 @@ const recordsFilePath = path.join(__dirname, "../../data/records.json");
 
 // 1. Record a medical visit (only for valid and completed appointments)
 export function recordVisit(appointmentId, diagnosis, notes = "") {
-  const appointments = getAllAppointments();
-  const records = readJSON(recordsFilePath, []);
+    if (typeof appointmentId !== "string" || appointmentId.trim() === "") {
+        throw new Error("A valid appointment ID is required.");
+    }
 
-  const appointment = appointments.find((apt) => apt.id === appointmentId);
-  if (!appointment) {
-    throw new Error(`Appointment with ID ${appointmentId} not found.`);
-  }
+    if (typeof diagnosis !== "string" || diagnosis.trim() === "") {
+        throw new Error("Diagnosis is required.");
+    }
 
-  if (appointment.status !== "completed") {
-    throw new Error("Medical record can only be created for completed appointments.");
-  }
+    if (typeof notes !== "string") {
+        throw new Error("Notes must be a valid string.");
+    }
 
-  const alreadyRecorded = records.find((rec) => rec.appointmentId === appointmentId);
-  if (alreadyRecorded) {
-    throw new Error(`A medical record already exists for appointment ${appointmentId}.`);
-  }
+    const appointments = getAllAppointments();
+    const records = readJSON(recordsFilePath, []);
 
-  if (!diagnosis || diagnosis.trim() === "") {
-    throw new Error("Diagnosis is required.");
-  }
+    const appointment = appointments.find(
+        (apt) => apt.id === appointmentId.trim()
+    );
 
-  const newRecord = {
-    id: generateId("REC", records),
-    appointmentId: appointment.id,
-    patientId: appointment.patientId,
-    doctorId: appointment.doctorId,
-    visitDate: appointment.date || new Date().toISOString().split("T")[0],
-    diagnosis: diagnosis.trim(),
-    notes: notes ? notes.trim() : "",
-    prescriptions: []
-  };
+    if (!appointment) {
+        throw new Error(`Appointment with ID ${appointmentId} not found.`);
+    }
 
-  records.push(newRecord);
-  writeJSON(recordsFilePath, records);
+    if (appointment.status !== "completed") {
+        throw new Error(
+            "Medical record can only be created for completed appointments."
+        );
+    }
 
-  return newRecord;
+    const alreadyRecorded = records.find(
+        (rec) => rec.appointmentId === appointmentId.trim()
+    );
+
+    if (alreadyRecorded) {
+        throw new Error(
+            `A medical record already exists for appointment ${appointmentId}.`
+        );
+    }
+
+    const newRecord = {
+        id: generateId("REC", records),
+        appointmentId: appointment.id,
+        patientId: appointment.patientId,
+        doctorId: appointment.doctorId,
+        visitDate: appointment.date || new Date().toISOString().split("T")[0],
+        diagnosis: diagnosis.trim(),
+        notes: notes.trim(),
+        prescriptions: []
+    };
+
+    records.push(newRecord);
+    writeJSON(recordsFilePath, records);
+
+    return newRecord;
 }
 
 // 2. Add a prescription to an existing medical record
 export function addPrescription(recordId, medication, dosage, durationDays) {
-  const records = readJSON(recordsFilePath, []);
-  const record = records.find((rec) => rec.id === recordId);
+    if (typeof recordId !== "string" || recordId.trim() === "") {
+        throw new Error("A valid record ID is required.");
+    }
 
-  if (!record) {
-    throw new Error(`Medical record with ID ${recordId} not found.`);
-  }
+    if (typeof medication !== "string" || medication.trim() === "") {
+        throw new Error("Medication name is required.");
+    }
 
-  if (!medication || medication.trim() === "" || !dosage || dosage.trim() === "") {
-    throw new Error("Medication and dosage are required.");
-  }
+    if (typeof dosage !== "string" || dosage.trim() === "") {
+        throw new Error("Dosage is required.");
+    }
 
-  const days = Number(durationDays);
-  if (Number.isNaN(days) || days <= 0) {
-    throw new Error("Duration days must be a valid number greater than 0.");
-  }
+    const days = Number(durationDays);
 
-  const newPrescription = {
-    medication: medication.trim(),
-    dosage: dosage.trim(),
-    durationDays: days
-  };
+    if (!Number.isInteger(days) || days <= 0) {
+        throw new Error("Duration days must be a positive integer.");
+    }
 
-  record.prescriptions.push(newPrescription);
-  writeJSON(recordsFilePath, records);
+    const records = readJSON(recordsFilePath, []);
 
-  return record;
+    const record = records.find((rec) => rec.id === recordId.trim());
+
+    if (!record) {
+        throw new Error(`Medical record with ID ${recordId} not found.`);
+    }
+
+    // Ensure prescriptions is an array
+    if (!Array.isArray(record.prescriptions)) {
+        record.prescriptions = [];
+    }
+
+    const newPrescription = {
+        medication: medication.trim(),
+        dosage: dosage.trim(),
+        durationDays: days
+    };
+
+    record.prescriptions.push(newPrescription);
+    writeJSON(recordsFilePath, records);
+
+    return record;
 }
 
-// 3. Get all medical records for a specific patient (sorted oldest to newest without mutating JSON order)
+// 3. Get all medical records for a specific patient (oldest to newest)
 export function getRecordsOfPatient(patientId) {
-  const records = readJSON(recordsFilePath, []);
-  const patientRecords = records.filter((rec) => rec.patientId === patientId);
+    if (typeof patientId !== "string" || patientId.trim() === "") {
+        return [];
+    }
 
-  return [...patientRecords].sort(
-    (a, b) => new Date(a.visitDate) - new Date(b.visitDate)
-  );
+    const records = readJSON(recordsFilePath, []);
+
+    const patientRecords = records.filter(
+        (rec) => rec.patientId === patientId.trim()
+    );
+
+    return [...patientRecords].sort(
+        (a, b) => new Date(a.visitDate) - new Date(b.visitDate)
+    );
 }
 
 // 4. Search medical records by diagnosis keyword (case-insensitive)
 export function searchRecordsByDiagnosis(keyword) {
-  if (!keyword || keyword.trim() === "") {
-    return [];
-  }
+    if (typeof keyword !== "string" || keyword.trim() === "") {
+        return [];
+    }
 
-  const records = readJSON(recordsFilePath, []);
-  const lowerKeyword = keyword.trim().toLowerCase();
+    const records = readJSON(recordsFilePath, []);
+    const lowerKeyword = keyword.trim().toLowerCase();
 
-  return records.filter((rec) =>
-    rec.diagnosis.toLowerCase().includes(lowerKeyword)
-  );
+    return records.filter(
+        (rec) =>
+            typeof rec.diagnosis === "string" &&
+            rec.diagnosis.toLowerCase().includes(lowerKeyword)
+    );
 }
 
-// 5. Display full visit summary including Patient, Doctor, Diagnosis, and Prescriptions
+// 5. Display full visit summary
 export function getVisitSummary(recordId) {
-  const records = readJSON(recordsFilePath, []);
-  const record = records.find((rec) => rec.id === recordId);
+    if (typeof recordId !== "string" || recordId.trim() === "") {
+        throw new Error("A valid record ID is required.");
+    }
 
-  if (!record) {
-    throw new Error(`Medical record with ID ${recordId} not found.`);
-  }
+    const records = readJSON(recordsFilePath, []);
 
-  const patient = getPatientById(record.patientId);
-  const doctor = getDoctorById(record.doctorId);return {
-    recordId: record.id,
-    appointmentId: record.appointmentId,
-    visitDate: record.visitDate,
-    patient: patient
-      ? { id: patient.id, name: patient.name }
-      : { id: record.patientId, name: "Unknown Patient" },
-    doctor: doctor
-      ? { id: doctor.id, name: doctor.name, specialty: doctor.specialty }
-      : { id: record.doctorId, name: "Unknown Doctor" },
-    diagnosis: record.diagnosis,
-    notes: record.notes,
-    prescriptions: record.prescriptions
-  };
+    const record = records.find((rec) => rec.id === recordId.trim());
+
+    if (!record) {
+        throw new Error(`Medical record with ID ${recordId} not found.`);
+    }
+
+    const patient = getPatientById(record.patientId);
+    const doctor = getDoctorById(record.doctorId);
+
+    return {
+        recordId: record.id,
+        appointmentId: record.appointmentId,
+        visitDate: record.visitDate,
+
+        patient: patient
+            ? { id: patient.id, name: patient.fullName }
+            : { id: record.patientId, name: "Unknown Patient" },
+
+        doctor: doctor
+            ? {
+                id: doctor.id,
+                name: doctor.fullName,
+                specialty: doctor.specialty
+            }
+            : { id: record.doctorId, name: "Unknown Doctor" },
+
+        diagnosis: record.diagnosis,
+        notes: record.notes || "",
+        prescriptions: Array.isArray(record.prescriptions)
+            ? record.prescriptions
+            : []
+    };
 }
