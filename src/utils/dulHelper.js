@@ -65,7 +65,7 @@ const today = new Date();
 
 return formatDate(today);
 
-}
+};
 
 // Validate a date in YYYY-MM-DD format
 export function isValidDate(date) {
@@ -90,7 +90,7 @@ return (
     parsedDate.getDate() === day  
 );
 
-}
+};
 
 // Format a date as YYYY-MM-DD
 export function formatDate(date) {
@@ -114,7 +114,7 @@ const day = String(
 
 return `${year}-${month}-${day}`;
 
-}
+};
 
 // Format a date for displaying in menus and reports
 // Output example: 03/12/2026
@@ -128,7 +128,7 @@ const [year, month, day] = date.split("-");
 
 return `${day}/${month}/${year}`;
 
-}
+};
 
 // Get the weekday name of a date
 export function getDayName(date) {
@@ -145,7 +145,7 @@ return dateObject.toLocaleDateString("en-US", {
     weekday: "long"  
 });
 
-}
+};
 
 // Add or subtract days from a date
 export function addDays(date, numberOfDays) {
@@ -166,7 +166,7 @@ dateObject.setDate(dateObject.getDate() + numberOfDays);
 
 return formatDate(dateObject);
 
-}
+};
 
 // Get the Monday and Sunday of a date's week
 export function getWeekRange(date) {
@@ -193,7 +193,7 @@ return {
     endDate: sunday  
 };
 
-}
+};
 
 // Check whether a date falls inside a date range
 export function isDateInRange(date, startDate, endDate) {
@@ -212,7 +212,7 @@ if (startDate > endDate) {
 
 return date >= startDate && date <= endDate;
 
-}
+};
 
 // =======================================================
 // 2. TIME FUNCTIONS
@@ -229,7 +229,7 @@ const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 return timePattern.test(time);
 
-}
+};
 
 // Convert HH:mm into total minutes
 // Example: 09:30 becomes 570
@@ -243,7 +243,7 @@ const [hours, minutes] = time.split(":").map(Number);
 
 return hours * 60 + minutes;
 
-}
+};
 
 // Convert total minutes into HH:mm
 // Example: 570 becomes 09:30
@@ -266,7 +266,7 @@ return (
     String(minutes).padStart(2, "0")  
 );
 
-}
+};
 
 // Add minutes to a time
 export function addMinutesToTime(time, durationMinutes) {
@@ -295,7 +295,7 @@ if (result === 1440) {
 
 return minutesToTime(result);
 
-}
+};
 
 // Check whether two time intervals overlap
 export function hasTimeOverlap(
@@ -335,7 +335,7 @@ return (
     secondStartMinutes < firstEndMinutes  
 );
 
-}
+};
 
 // =======================================================
 // 3. TIME SLOT GENERATION
@@ -389,7 +389,7 @@ for (
 
 return slots;
 
-}
+};
 
 // =======================================================
 // 4. DOCTOR WORKING SCHEDULE
@@ -419,7 +419,7 @@ return doctor.workingDays.some(day => {
     );  
 });
 
-}
+};
 
 // Check whether a time falls inside a doctor's working hours
 export function isWithinDoctorWorkingHours(
@@ -460,7 +460,7 @@ return (
     appointmentEnd <= workingEnd  
 );
 
-}
+};
 
 // =======================================================
 // 5. APPOINTMENT DURATION
@@ -490,7 +490,7 @@ if (
 
 return service.duration;
 
-}
+};
 
 // =======================================================
 // 6. APPOINTMENT CONFLICT DETECTION
@@ -542,12 +542,12 @@ const conflictingAppointment = appointments.find(existing => {
     // Ignore the appointment currently being rescheduled  
     if (existing.id === excludeAppointmentId) {  
         return false;  
-    }  
+    } ; 
 
     // Only scheduled appointments occupy a time slot  
     if (existing.status !== "scheduled") {  
         return false;  
-    }  
+    };  
 
     // Appointments on different dates cannot conflict  
     if (existing.date !== newAppointment.date) {  
@@ -579,7 +579,7 @@ const conflictingAppointment = appointments.find(existing => {
 
 return Boolean(conflictingAppointment);
 
-}
+};
 
 // =======================================================
 // 7. SLOT AVAILABILITY
@@ -630,7 +630,7 @@ return !hasAppointmentConflict(
     excludeAppointmentId  
 );
 
-}
+};
 
 // Get all available slots for a doctor on a given date
 export function getAvailableTimeSlots(
@@ -692,4 +692,4 @@ return possibleSlots.filter(time => {
     );  
 });
 
-}
+};

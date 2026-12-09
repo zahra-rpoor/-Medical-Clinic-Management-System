@@ -11,48 +11,48 @@
 // Check whether the provided value is an array
 function isValidArray(data) {
     return Array.isArray(data);
-}
+};
 
 
 // Check whether a date follows YYYY-MM-DD format
 function isValidDate(date) {
     if (typeof date !== "string") {
         return false;
-    }
+    };
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         return false;
-    }
+    };
 
     const parsedDate = new Date(`${date}T00:00:00Z`);
 
     return !Number.isNaN(parsedDate.getTime()) &&
         parsedDate.toISOString().slice(0, 10) === date;
-}
+};
 
 
 // Get the beginning of a date in UTC
 function getDateValue(date) {
     return new Date(`${date}T00:00:00Z`).getTime();
-}
+};
 
 
 // Get the amount of a bill
 function getBillTotal(bill) {
     return Number(bill.totalAmount ?? bill.total ?? 0);
-}
+};
 
 
 // Get the amount already paid
 function getAmountPaid(bill) {
     return Number(bill.amountPaid ?? 0);
-}
+};
 
 
 // Calculate the remaining amount of a bill
 function getRemainingAmount(bill) {
     return Math.max(0, getBillTotal(bill) - getAmountPaid(bill));
-}
+};
 
 
 // ================================================
@@ -65,7 +65,7 @@ export function getAppointmentReport(appointments = []) {
 
     if (!isValidArray(appointments)) {
         return null;
-    }
+    };
 
     const scheduledAppointments = appointments.filter(appointment => {
         return appointment.status === "scheduled";
@@ -85,7 +85,7 @@ export function getAppointmentReport(appointments = []) {
         completedAppointments: completedAppointments.length,
         cancelledAppointments: cancelledAppointments.length
     };
-}
+};
 
 
 // Get appointments by status
@@ -95,12 +95,12 @@ export function getAppointmentsByStatus(appointments = [], status) {
 
     if (!isValidArray(appointments) || !validStatuses.includes(status)) {
         return [];
-    }
+    };
 
     return appointments.filter(appointment => {
         return appointment.status === status;
     });
-}
+};
 
 
 // Get appointments of a specific date
@@ -108,7 +108,7 @@ export function getDailyAppointments(appointments = [], date) {
 
     if (!isValidArray(appointments) || !isValidDate(date)) {
         return [];
-    }
+    };
 
     const dailyAppointments = appointments.filter(appointment => {
         return appointment.date === date;
@@ -117,7 +117,7 @@ export function getDailyAppointments(appointments = [], date) {
     return dailyAppointments.sort((a, b) => {
         return a.time.localeCompare(b.time);
     });
-}
+};
 
 
 // Get appointments between two dates
@@ -143,7 +143,7 @@ export function getAppointmentsByDateRange(
             appointment.date <= endDate
         );
     });
-}
+};
 
 
 // Get the most recent appointments
@@ -155,7 +155,7 @@ export function getRecentAppointments(appointments = [], limit = 4) {
         limit < 0
     ) {
         return [];
-    }
+    };
 
     const sortedAppointments = [...appointments];
 
@@ -164,13 +164,13 @@ export function getRecentAppointments(appointments = [], limit = 4) {
 
         if (dateComparison !== 0) {
             return dateComparison;
-        }
+        };
 
         return b.time.localeCompare(a.time);
     });
 
     return sortedAppointments.slice(0, limit);
-}
+};
 
 
 // Get appointments by patient ID
@@ -178,12 +178,12 @@ export function getAppointmentsByPatient(appointments = [], patientId) {
 
     if (!isValidArray(appointments) || !patientId) {
         return [];
-    }
+    };
 
     return appointments.filter(appointment => {
         return appointment.patientId === patientId;
     });
-}
+};
 
 
 // Get appointments by doctor ID
@@ -196,7 +196,7 @@ export function getAppointmentsByDoctor(appointments = [], doctorId) {
     return appointments.filter(appointment => {
         return appointment.doctorId === doctorId;
     });
-}
+};
 
 
 // ================================================
@@ -209,7 +209,7 @@ export function getDoctorReport(doctors = []) {
 
     if (!isValidArray(doctors)) {
         return null;
-    }
+    };
 
     const activeDoctors = doctors.filter(doctor => {
         return doctor.status === "active";
@@ -224,7 +224,7 @@ export function getDoctorReport(doctors = []) {
         activeDoctors: activeDoctors.length,
         inactiveDoctors: inactiveDoctors.length
     };
-}
+};
 
 
 // Get doctors by specialty
@@ -237,7 +237,7 @@ export function getDoctorsBySpecialty(doctors = [], specialty) {
     return doctors.filter(doctor => {
         return doctor.specialty?.toLowerCase() === specialty.toLowerCase();
     });
-}
+};
 
 
 // Get doctor details by ID
@@ -250,7 +250,7 @@ export function getDoctorDetails(doctors = [], doctorId) {
     return doctors.find(doctor => {
         return doctor.id === doctorId;
     }) || null;
-}
+};
 
 
 // Get doctors' working schedules
@@ -269,7 +269,7 @@ export function getDoctorWorkingSchedules(doctors = []) {
             status: doctor.status
         };
     });
-}
+};
 
 
 // Get appointment workload of each doctor for a specific date
@@ -302,7 +302,7 @@ export function getDoctorDailyWorkload(appointments = [], date) {
             totalAppointments
         };
     });
-}
+};
 
 
 // Get appointment workload of each doctor for a specific week
@@ -347,7 +347,7 @@ export function getDoctorWeeklyWorkload(appointments = [], startDate) {
             totalAppointments
         };
     });
-}
+};
 
 
 // ================================================
@@ -375,7 +375,7 @@ export function getServiceReport(services = []) {
         activeServices: activeServices.length,
         inactiveServices: inactiveServices.length
     };
-}
+};
 
 
 // Get all service details
@@ -394,7 +394,7 @@ export function getServiceDetails(services = []) {
             status: service.status
         };
     });
-}
+};
 
 
 // Get service by ID
@@ -407,7 +407,7 @@ export function getServiceById(services = [], serviceId) {
     return services.find(service => {
         return service.id === serviceId;
     }) || null;
-}
+};
 
 
 // Get the most requested services
@@ -444,7 +444,7 @@ export function getMostRequestedServices(
     }).sort((a, b) => {
         return b.totalAppointments - a.totalAppointments;
     });
-}
+};
 
 
 // ================================================
@@ -492,7 +492,7 @@ export function getBillingReport(bills = []) {
         totalPaid,
         totalRemaining
     };
-}
+};
 
 
 // Get bills by patient ID
@@ -505,7 +505,7 @@ export function getBillsByPatientId(bills = [], patientId) {
     return bills.filter(bill => {
         return bill.patientId === patientId;
     });
-}
+};
 
 
 // Get bills by payment status
@@ -520,7 +520,7 @@ export function getBillsByPaymentStatus(bills = [], status) {
     return bills.filter(bill => {
         return bill.paymentStatus === status;
     });
-}
+};
 
 
 // Get unpaid and partially paid bills
@@ -536,7 +536,7 @@ export function getPendingBills(bills = []) {
             bill.paymentStatus === "partial"
         );
     });
-}
+};
 
 
 // Get patients with the highest outstanding balances
@@ -575,7 +575,7 @@ export function getPatientsWithHighestDebt(bills = [], limit = 5) {
             return b.outstandingBalance - a.outstandingBalance;
         })
         .slice(0, limit);
-}
+};
 
 
 // ================================================
@@ -603,7 +603,7 @@ export function getPatientReport(patients = []) {
         activePatients: activePatients.length,
         inactivePatients: inactivePatients.length
     };
-}
+};
 
 
 // Get inactive patients who have had no completed visits
@@ -662,7 +662,7 @@ export function getInactivePatientsWithoutRecentVisits(
 
         return latest < cutoff;
     });
-}
+};
 
 
 // ================================================
@@ -714,7 +714,7 @@ export function getDoctorDailySchedule(
         totalAppointments: dailyAppointments.length,
         appointments: dailyAppointments
     };
-}
+};
 
 
 // ================================================
