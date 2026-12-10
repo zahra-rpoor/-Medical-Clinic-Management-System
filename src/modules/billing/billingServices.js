@@ -104,8 +104,7 @@ function createBillFromAppointment(appointmentId, discountPercent = 0) {
    const appoinments = getAllAppointments();
 
    //find the requested appointment
-   const appoinment = appoinments.find(appointment => appoinment.id === appointmentId);
-
+const appoinment = appoinments.find(appointment => appointment.id === appointmentId);
    if (!appoinment) {
       return "Appointment not found!";
    }

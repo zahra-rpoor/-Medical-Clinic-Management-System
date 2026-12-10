@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "APT-0001",
+    "patientId": "PAT-0001",
+    "doctorId": "DOC-0001",
+    "serviceId": "SRV-0001",
+    "date": "2026-12-23",
+    "time": "12:00",
+    "status": "scheduled"
+  },
+  {
+    "id": "APT-0002",
+    "patientId": "PAT-0001",
+    "doctorId": "DOC-0001",
+    "serviceId": "SRV-0001",
+    "date": "2026-12-29",
+    "time": "11:22",
+    "status": "completed"
+  }
+]

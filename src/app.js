@@ -1,8 +1,11 @@
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-
+import { showDoctorMenu } from "./modules/doctors/doctors.js";
 import { showPatientMenu } from "./modules/patients/patientService.js";
-
+import { showAppointmentMenu } from "./modules/appointments/appointmentService.js";
+import { showRecordMenu } from "./modules/records/recordMenu.js";
+import { showReportMenu } from "./modules/reports/reportMenu.js";
+import { showBillingMenu } from "./modules/billing/billingMenu.js";
 // =====================================
 // Readline interface
 // =====================================
@@ -44,33 +47,30 @@ async function showMainMenu() {
                 break;
 
             case "2":
-
-                console.log("Doctors Management is not integrated yet.");
-
-                break;
-
+                 await showDoctorMenu(rl);
+                
+                 break;
             case "3":
+                 await showAppointmentMenu(rl);
 
-                console.log("Appointments Management is not integrated yet.");
 
                 break;
 
             case "4":
+                  await showRecordMenu(rl);
 
-                console.log("Medical Records Management is not integrated yet.");
 
                 break;
 
             case "5":
-
-                console.log("Billing Management is not integrated yet.");
+                 await showBillingMenu(rl);
 
                 break;
 
             case "6":
+                 await showReportMenu(rl);
 
-                console.log("Reports Management is not integrated yet.");
-
+               
                 break;
 
             case "7":
